@@ -8,6 +8,7 @@ version: 2
 updates:
     - package-ecosystem: npm
       directory: /
+      target-branch: dev
       schedule: { interval: weekly }
       open-pull-requests-limit: 5
       groups:
@@ -19,12 +20,14 @@ updates:
     # The actions are pinned by commit SHA (a tag can be moved); Dependabot keeps the SHA and its "# vX" comment current.
     - package-ecosystem: github-actions
       directory: /
+      target-branch: dev
       schedule: { interval: monthly }
       groups:
           actions:
               patterns: [ "*" ]
     - package-ecosystem: docker
       directory: /
+      target-branch: dev
       schedule: { interval: weekly }
       # Wait a few days after a release before proposing it, so a broken or yanked image is caught first.
       cooldown:

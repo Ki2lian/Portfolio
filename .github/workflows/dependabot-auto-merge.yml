@@ -1,21 +1,20 @@
-# Runs on every Dependabot pull request: the project's checks (ci.yml), then, if they pass and it is not a major
-# version, merge it and start the deploy. A bad update is stopped by the checks, or at the latest by the server's
-# health check, which puts the previous version back (see app-deploy in vps-infra).
+# Runs on every Dependabot pull request into dev: the project's checks (ci.yml), then, if they pass and the update is
+# not a major version, merge it. Merging into dev deploys nothing: the updates ride along with the next dev -> main pull
+# request, which you merge yourself (dev also holds work in progress, so it is never promoted automatically). A bad
+# update is stopped by the checks, or at the latest by the server's health check when dev is released to main, which
+# puts the previous version back (see app-deploy in vps-infra).
 #
-# Why the merge and the deploy are done here and not left to GitHub:
-#   - "auto-merge" only waits for required checks, which a free private repository cannot require
-#   - a merge made with GITHUB_TOKEN does not start other workflows, so the deploy is started by hand
+# Why the merge is done here and not left to GitHub: "auto-merge" only waits for required checks, which a free private
+# repository cannot require. ci.yml is called from here because it does not run on pull requests into dev by itself
+# (it only checks pull requests into main): this is the one check of a Dependabot pull request, not a second one.
 #
 # SECURITY: only for pull requests opened by Dependabot (checked twice). Never switch this to `pull_request_target`:
 # it would give the repository's secrets to code from a pull request.
-#
-# CHANGE per project: `branches` (the branch Dependabot targets) and the deploy workflow file (delete the last step
-# if the project is not deployed on merge).
 name: Dependabot
 
 on:
     pull_request:
-        branches: [main]
+        branches: [ dev ]
 
 permissions:
     contents: read
@@ -32,7 +31,6 @@ jobs:
         runs-on: ubuntu-latest
         timeout-minutes: 10
         permissions:
-            actions: write
             contents: write
             pull-requests: write
         steps:
@@ -46,10 +44,3 @@ jobs:
                   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
                   PR: ${{ github.event.pull_request.html_url }}
               run: gh pr merge --squash "$PR"
-            # Actions updates only touch .github/, which deploy.yml ignores: nothing to deploy for them.
-            - name: Start the deploy
-              if: steps.metadata.outputs.update-type != 'version-update:semver-major' && steps.metadata.outputs.package-ecosystem != 'github_actions'
-              env:
-                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-                  REPO: ${{ github.repository }}
-              run: gh workflow run deploy.yml --repo "$REPO" --ref main
