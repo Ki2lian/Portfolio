@@ -1,0 +1,72 @@
+# Monthly: opens the pull request that releases `dev` into `main`, so a release is never forgotten.
+# It uses a fine-grained personal access token (secret PR_BOT_TOKEN: this repository only, permissions "Pull requests"
+# read/write and "Contents" read, expiry 1 year at most) instead of GITHUB_TOKEN: a pull request opened with
+# GITHUB_TOKEN does not trigger the `pull_request` workflows, so the CI would never run on it. When the token expires
+# this workflow fails visibly (GitHub emails the failure): renew the token then.
+# (A scheduled workflow only runs from the default branch: it starts once this reaches main.)
+name: Open the dev to main pull request
+
+on:
+    schedule:
+        - cron: "0 7 1 * *"   # 1st of each month, 07:00 UTC
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: release-pr
+    cancel-in-progress: false
+
+jobs:
+    open-pr:
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        # No checkout: everything goes through the API. The values go through the environment, never into the script text.
+        env:
+            GH_TOKEN: ${{ secrets.PR_BOT_TOKEN }}
+            REPO: ${{ github.repository }}
+        steps:
+            - run: |
+                  set -euo pipefail
+
+                  # An empty secret would make every gh call fail with a confusing message: say it plainly.
+                  if [ -z "$GH_TOKEN" ]; then
+                      echo "::error::PR_BOT_TOKEN secret is missing or empty"
+                      exit 1
+                  fi
+
+                  ahead=$(gh api "repos/$REPO/compare/main...dev" --jq .ahead_by)
+                  if [ "$ahead" -eq 0 ]; then
+                      echo "dev is not ahead of main: nothing to release"
+                      exit 0
+                  fi
+
+                  # New commits on dev update an already open pull request by themselves: do not open a second one.
+                  open=$(gh pr list --repo "$REPO" --base main --head dev --state open --json number --jq length)
+                  if [ "$open" -gt 0 ]; then
+                      echo "A pull request from dev to main is already open: nothing to do"
+                      exit 0
+                  fi
+
+                  body=$(mktemp)
+                  {
+                      echo "Monthly release of \`dev\` into \`main\`. Merging this pull request deploys to production."
+                      echo
+                      echo "**Merge with a MERGE COMMIT, never squash or rebase: otherwise dev diverges from main and the next release PR would list commits already shipped.**"
+                      echo
+                      echo "## Commits"
+                      echo
+                      gh api "repos/$REPO/compare/main...dev" --jq '.commits[] | "- " + (.commit.message | split("\n")[0]) + " (" + .sha[0:7] + ")"'
+                  } > "$body"
+
+                  # GitHub rejects a body over 65536 characters: cap it below that and say so when cut.
+                  max_bytes=60000
+                  if [ "$(wc -c < "$body")" -gt "$max_bytes" ]; then
+                      head -c "$max_bytes" "$body" > "$body.cut"
+                      printf '\n\n(list truncated)\n' >> "$body.cut"
+                      mv "$body.cut" "$body"
+                  fi
+
+                  gh pr create --repo "$REPO" --base main --head dev \
+                      --title "Release: dev to main ($(date -u +%Y-%m))" --body-file "$body"

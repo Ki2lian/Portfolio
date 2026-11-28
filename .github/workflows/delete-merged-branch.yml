@@ -1,0 +1,29 @@
+# Deletes the branch of a merged pull request, except the long-lived ones. GitHub's own setting ("Automatically delete
+# head branches") cannot be used here: it would also delete `dev` every time dev is merged into main, and a private
+# repository on a free plan cannot protect a branch against it.
+name: Delete merged branch
+
+on:
+    pull_request:
+        types: [ closed ]
+
+permissions:
+    contents: write
+
+jobs:
+    delete:
+        # Merged (not just closed), from this repository (a fork's branch is not ours), and never main or dev.
+        if: >-
+            github.event.pull_request.merged == true
+            && github.event.pull_request.head.repo.full_name == github.repository
+            && !contains(fromJSON('["main", "dev"]'), github.event.pull_request.head.ref)
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        steps:
+            # The branch name goes through the environment, never into the script text. Dependabot deletes its own
+            # branches: an already missing one is not an error.
+            - env:
+                  GH_TOKEN: ${{ github.token }}
+                  REF: ${{ github.event.pull_request.head.ref }}
+                  REPO: ${{ github.repository }}
+              run: gh api --method DELETE "repos/$REPO/git/refs/heads/$REF" || true
