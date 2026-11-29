@@ -43,4 +43,6 @@ jobs:
               env:
                   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
                   PR: ${{ github.event.pull_request.html_url }}
-              run: gh pr merge --squash "$PR"
+                  # A commit pushed between the check and the merge (a rebase, for instance) must not slip through unchecked.
+                  HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+              run: gh pr merge --squash --match-head-commit "$HEAD_SHA" "$PR"
