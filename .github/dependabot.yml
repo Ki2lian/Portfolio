@@ -11,6 +11,10 @@ updates:
       target-branch: dev
       schedule: { interval: weekly }
       open-pull-requests-limit: 5
+      # Wait a few days after a release before proposing it: a hijacked or broken release is usually pulled within hours.
+      # Security alerts are NOT delayed by the cooldown.
+      cooldown:
+          default-days: 3
       groups:
           minor-and-patch:
               update-types: [ minor, patch ]
@@ -22,6 +26,8 @@ updates:
       directory: /
       target-branch: dev
       schedule: { interval: monthly }
+      cooldown:
+          default-days: 3
       groups:
           actions:
               patterns: [ "*" ]
