@@ -31,6 +31,9 @@ const iconMap: IIconMap = {
     typescript: { IconComponent: Typescript, label: "TypeScript" },
 };
 
+// The technologies a project can show (the admin's choices).
+export const TECHNOLOGIES = Object.entries(iconMap).map(([ key, { label } ]) => ({ key, label }));
+
 export const TechnologyIcon = ({ size, technology }: IIconProps & ITechnologyIconProps) => {
     const icon = iconMap[technology.toLowerCase() as keyof IIconMap];
     if (!icon) return null;

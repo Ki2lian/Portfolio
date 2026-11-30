@@ -13,6 +13,8 @@ import unusedImports from "eslint-plugin-unused-imports";
 import ts from "typescript-eslint";
 
 const eslintConfig = [
+    // Prisma writes the client here at install (see postinstall).
+    { ignores: [ "src/generated/**" ] },
     js.configs.recommended,
     ...ts.configs.recommended,
     prettierRecommended,

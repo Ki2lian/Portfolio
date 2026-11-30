@@ -17,7 +17,9 @@ WORKDIR /app
 
 # --- Dependencies: only re-run when the lockfile changes ------------------------------------------------------
 FROM base AS deps
-COPY --chown=node:node package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY --chown=node:node package.json pnpm-lock.yaml pnpm-workspace.yaml prisma.config.ts ./
+# Only the schema: the install generates Prisma's client from it (postinstall), and a new migration must not redo the install.
+COPY --chown=node:node prisma/schema.prisma ./prisma/schema.prisma
 # The cache mount keeps pnpm's store between builds (CI) without putting it in the image.
 RUN --mount=type=cache,id=pnpm,target=/home/node/.local/share/pnpm/store,uid=1000,gid=1000 \
     pnpm install --frozen-lockfile
@@ -39,11 +41,18 @@ ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \
     # Every interface of the CONTAINER; the host only publishes the port on 127.0.0.1 (see the compose file).
-    HOSTNAME=0.0.0.0
+    HOSTNAME=0.0.0.0 \
+    # The SQLite database and the pictures uploaded from the admin: the one place the container writes to, a volume in
+    # production (the rest of its filesystem is read-only).
+    DATABASE_URL=file:/data/portfolio.db \
+    UPLOAD_DIR=/data/uploads
 # The standalone output already contains the minimal node_modules it needs.
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public
+# The SQL files the server applies when it starts (see src/lib/db/migrate.ts).
+COPY --from=build --chown=node:node /app/prisma/migrations ./prisma/migrations
+RUN mkdir /data && chown node:node /data
 USER node
 EXPOSE 3000
 # Checks often at first (start-interval) so a deploy is not held back by the slow steady-state interval.

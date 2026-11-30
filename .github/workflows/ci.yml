@@ -52,7 +52,15 @@ jobs:
             # lets a dependency update be merged without a human looking at it.
             - name: Smoke test
               run: |
-                  docker run -d --name smoke -p 3000:3000 app:ci
+                  # Throwaway values: the site needs its sign-in settings to start, and an empty, writable /data for its database.
+                  docker run -d --name smoke -p 3000:3000 \
+                      --tmpfs /data:uid=1000,gid=1000 \
+                      -e ADMIN_GITHUB_ID=1 \
+                      -e BETTER_AUTH_SECRET="$(openssl rand -hex 32)" \
+                      -e BETTER_AUTH_URL=http://127.0.0.1:3000 \
+                      -e GITHUB_CLIENT_ID=ci \
+                      -e GITHUB_CLIENT_SECRET=ci \
+                      app:ci
                   for i in $(seq 1 30); do
                       [ "$(docker inspect -f '{{.State.Health.Status}}' smoke)" = healthy ] && break
                       sleep 1
