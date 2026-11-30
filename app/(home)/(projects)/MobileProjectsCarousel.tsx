@@ -69,7 +69,7 @@ export const MobileProjectsCarousel = ({ projects }: MobileProjectsCarouselProps
             <CarouselContent>
                 {projects.map((project, idx) => (
                     <CarouselItem className="basis-1/1 sm:basis-1/2" key={ idx }>
-                        <ProjectItem project={ project } />
+                        <ProjectItem eager={ idx === 0 } project={ project } />
                     </CarouselItem>
                 ))}
             </CarouselContent>

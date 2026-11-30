@@ -62,7 +62,7 @@ export const ProjectsSection = ({ projects }: IProjectsSectionProps) => {
                                     viewport={{ amount: 0, once: true }}
                                     whileInView="visible"
                                 >
-                                    <ProjectItem project={ project } />
+                                    <ProjectItem eager={ idx < 2 } project={ project } />
                                 </m.div>
                             ))}
                         </ItemGroup>

@@ -15,6 +15,8 @@ export const projectSchema = z.object({
 });
 
 export interface IProjectItemProps extends React.HTMLProps<HTMLDivElement> {
+    // The card is on screen when the page opens (its picture is the largest thing the visitor waits for): load it at once, first.
+    eager?: boolean;
     project: TProjectWithImageValid;
 }
 

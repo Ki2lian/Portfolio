@@ -38,7 +38,7 @@ const ViewCodeContent = () => {
     );
 };
 
-export const ProjectItem = ({ project, ...props }: IProjectItemProps) => {
+export const ProjectItem = ({ eager = false, project, ...props }: IProjectItemProps) => {
     const locale = useLocale();
 
     const title = project.title[locale];
@@ -55,7 +55,9 @@ export const ProjectItem = ({ project, ...props }: IProjectItemProps) => {
                         alt={ title }
                         className="rounded-t-lg object-cover select-none"
                         draggable={ false }
+                        fetchPriority={ eager ? "high" : "auto" }
                         fill
+                        loading={ eager ? "eager" : "lazy" }
                         sizes="(min-width: 640px) 368px, 100vw"
                         src={ project.image }
                     />
