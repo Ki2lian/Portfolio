@@ -1,6 +1,6 @@
+/* eslint-disable @stylistic/spaced-comment, no-inline-comments -- Turbopack reads these comments: the upload folder is chosen at runtime (UPLOAD_DIR), not part of the build. */
 import { randomUUID } from "node:crypto";
-import { existsSync } from "node:fs";
-import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { API_ROUTES } from "@/routes";
@@ -18,7 +18,7 @@ type TImageExtension = keyof typeof IMAGE_TYPES;
 
 const UPLOAD_NAME = /^[\da-f-]{36}\.(?:jpg|png|webp)$/u;
 
-export const getUploadDir = () => path.resolve(process.env.UPLOAD_DIR || "./data/uploads");
+export const getUploadDir = () => path.resolve(/*turbopackIgnore: true*/ process.env.UPLOAD_DIR || "./data/uploads");
 
 // What the file really is, from its first bytes (the name and the type a browser sends are the sender's word).
 const sniffExtension = (bytes: Uint8Array): null | TImageExtension => {
@@ -37,7 +37,7 @@ export const isUploadName = (name: string) => UPLOAD_NAME.test(name);
 
 export const getContentType = (name: string) => IMAGE_TYPES[path.extname(name).slice(1) as TImageExtension];
 
-export const uploadExists = (name: string) => isUploadName(name) && existsSync(path.join(getUploadDir(), name));
+export const uploadExists = async (name: string) => isUploadName(name) && await access(path.join(/*turbopackIgnore: true*/ getUploadDir(), name)).then(() => true, () => false);
 
 // Saves an uploaded picture and returns the address the site serves it from. Throws an Error whose message can be shown.
 export const saveUpload = async (file: File) => {
@@ -48,13 +48,13 @@ export const saveUpload = async (file: File) => {
     if (!extension) throw new Error("Format d'image non pris en charge (PNG, JPEG ou WebP).");
 
     const name = `${ randomUUID() }.${ extension }`;
-    await mkdir(getUploadDir(), { recursive: true });
-    await writeFile(path.join(getUploadDir(), name), bytes);
+    await mkdir(/*turbopackIgnore: true*/ getUploadDir(), { recursive: true });
+    await writeFile(path.join(/*turbopackIgnore: true*/ getUploadDir(), name), bytes);
 
     return `${ API_ROUTES.UPLOADS }/${ name }`;
 };
 
-export const readUpload = (name: string) => readFile(path.join(getUploadDir(), name));
+export const readUpload = (name: string) => readFile(path.join(/*turbopackIgnore: true*/ getUploadDir(), name));
 
 // Removes the file behind an upload's address; an address that is not an upload (a file of public/) is left alone.
 export const deleteUpload = async (image: null | string | undefined) => {
@@ -63,5 +63,5 @@ export const deleteUpload = async (image: null | string | undefined) => {
     const name = path.basename(image);
     if (!isUploadName(name)) return;
 
-    await unlink(path.join(getUploadDir(), name)).catch(() => undefined);
+    await unlink(path.join(/*turbopackIgnore: true*/ getUploadDir(), name)).catch(() => undefined);
 };

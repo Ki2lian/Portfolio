@@ -24,7 +24,9 @@
                 "see_all": "Voir tout",
                 "see_less": "Voir moins",
                 "livePreview": "Voir le site",
-                "viewCode": "Voir le code"
+                "viewCode": "Voir le code",
+                "autoscroll_pause": "Mettre en pause le défilement automatique",
+                "autoscroll_play": "Lancer le défilement automatique"
             }
         },
         "skills": {

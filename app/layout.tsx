@@ -1,16 +1,18 @@
 import "./globals.css";
 
 import { Metadata, Viewport } from "next";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getMessages } from "next-intl/server";
+import { headers } from "next/headers";
 
-import { EXTERNAL_LINKS } from "@/routes";
+import Providers from "@/app/Providers";
+import { Header } from "@/components/layout/Header";
+import { TailwindIndicator } from "@/components/utils/TailwindIndicator";
+import { ASSETS, EXTERNAL_LINKS } from "@/routes";
 
 export const metadata: Metadata = {
     alternates: {
         canonical: "/",
-        languages: {
-            en: "/en",
-            fr: "/fr",
-        },
     },
     applicationName: "Portfolio de Ki2lian",
     authors: [ { name: "Ki2lian", url: EXTERNAL_LINKS.GITHUB } ],
@@ -47,23 +49,37 @@ export const viewport: Viewport = {
 };
 
 const RootLayout = async ({ children }: { children: React.ReactNode }) => {
+    // The language is the visitor's (cookie, else the browser's: see i18n/request.ts), not part of the address.
+    const [ locale, messages, requestHeaders ] = await Promise.all([ getLocale(), getMessages(), headers() ]);
+    const nonce = requestHeaders.get("x-nonce") ?? undefined;
+
     return (
-        <>
+        <html className="h-full antialiased" data-scroll-behavior="smooth" lang={ locale } suppressHydrationWarning>
             <head>
-                <link href="/manifest.json" rel="manifest" />
-                <link href="/favicon.ico" rel="icon" />
-                <link href="/icon0.svg" rel="icon" type="image/svg+xml" />
-                <link href="/icon1.png" rel="icon" sizes="256x256" type="image/png" />
-                <link href="/apple-icon.png" rel="apple-touch-icon" />
-                <link href="/web-app-manifest-192x192.png" rel="icon" sizes="192x192" type="image/png" />
-                <link href="/web-app-manifest-512x512.png" rel="icon" sizes="512x512" type="image/png" />
+                <link href={ ASSETS.MANIFEST } rel="manifest" />
+                <link href={ ASSETS.FAVICON } rel="icon" />
+                <link href={ ASSETS.ICON_SVG } rel="icon" type="image/svg+xml" />
+                <link href={ ASSETS.ICON_256 } rel="icon" sizes="256x256" type="image/png" />
+                <link href={ ASSETS.APPLE_ICON } rel="apple-touch-icon" />
+                <link href={ ASSETS.ICON_192 } rel="icon" sizes="192x192" type="image/png" />
+                <link href={ ASSETS.ICON_512 } rel="icon" sizes="512x512" type="image/png" />
                 <meta content="#0d1521" name="theme-color" />
                 <meta content="yes" name="mobile-web-app-capable" />
                 <meta content="default" name="apple-mobile-web-app-status-bar-style" />
                 <meta content="KP" name="apple-mobile-web-app-title" />
             </head>
-            {children}
-        </>
+            <body className="overflow-x-hidden">
+                <NextIntlClientProvider messages={ messages }>
+                    <Providers nonce={ nonce }>
+                        <Header />
+                        <div className="relative m-auto px-4 pt-20 max-w-4xl min-h-full">
+                            {children}
+                        </div>
+                        <TailwindIndicator />
+                    </Providers>
+                </NextIntlClientProvider>
+            </body>
+        </html>
     );
 };
 

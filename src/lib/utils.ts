@@ -32,9 +32,3 @@ export const getLocaleOptions = (): ILocaleOption[] => {
 };
 
 export const getLocales = () => getLocaleOptions().map(option => option.value);
-
-export const getLocaleFromPathname = (pathname: string): null | string => {
-    const locales = getLocales();
-    const match = pathname.match(new RegExp(`^(/(${ locales.join("|") }))`));
-    return match ? match[1] : null;
-};

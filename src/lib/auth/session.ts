@@ -1,4 +1,5 @@
 import { headers } from "next/headers";
+import { notFound } from "next/navigation";
 import { cache } from "react";
 
 import { auth, isOwner } from "@/lib/auth";
@@ -16,6 +17,15 @@ export class ForbiddenError extends Error {}
 export const requireAdmin = async () => {
     const session = await getSession();
     if (!session) throw new ForbiddenError();
+
+    return session;
+};
+
+// A layout is not a guard: a page can be requested without it (a direct request for the page's own data). Every admin page
+// checks the session itself, and answers as if it did not exist to anyone else.
+export const requireAdminPage = async () => {
+    const session = await getSession();
+    if (!session) notFound();
 
     return session;
 };

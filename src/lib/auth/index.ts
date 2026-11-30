@@ -17,7 +17,8 @@ export const isOwner = (githubId: null | string | undefined) => Boolean(githubId
 
 export const auth = betterAuth({
     // The admin is one person: a GitHub account is never attached to an existing user that shares its email.
-    account: { accountLinking: { enabled: false }},
+    // The GitHub tokens are stored encrypted (nothing reads them: the sign-in only needs the profile).
+    account: { accountLinking: { enabled: false }, encryptOAuthTokens: true },
     advanced: {
         ipAddress: {
             ipAddressHeaders: [ "cf-connecting-ip", "x-real-ip" ],
@@ -27,6 +28,15 @@ export const auth = betterAuth({
     baseURL: env.BETTER_AUTH_URL,
     database: prismaAdapter(prisma, { provider: "sqlite" }),
     databaseHooks: {
+        account: {
+            create: {
+                // The GitHub id straight from the provider (not from the mapped profile): the creation of the user and of
+                // its account is one transaction, so a stranger's account refused here takes the new user with it.
+                before: async account => {
+                    if (account.providerId !== "github" || !isOwner(account.accountId)) throw refuse();
+                },
+            },
+        },
         session: {
             create: {
                 // Checked again at each sign-in: should ADMIN_GITHUB_ID change, the previous owner's session is refused.
@@ -65,14 +75,16 @@ export const auth = betterAuth({
         github: {
             clientId: env.GITHUB_CLIENT_ID,
             clientSecret: env.GITHUB_CLIENT_SECRET,
-            // The numeric id is what identifies the owner (see isOwner). Never written from a request (`input: false`).
+            // The numeric id is what identifies the owner (see isOwner).
             mapProfileToUser: profile => ({ githubId: String(profile.id) }),
             overrideUserInfoOnSignIn: true,
         },
     },
     user: {
         additionalFields: {
-            githubId: { input: false, required: false, type: "string" },
+            // Not `input: false`: better-auth then refuses what mapProfileToUser gives it for this field. The profile is the
+            // only way to write it: the endpoints that take a user's fields from a request are closed (see webPathsOnly).
+            githubId: { required: false, type: "string" },
         },
     },
 });

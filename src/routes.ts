@@ -1,5 +1,20 @@
 export const ROUTES = {
+    ADMIN: "/admin",
+    ADMIN_NEW_PROJECT: "/admin/projects/new",
+    ADMIN_PROJECT: (id: string) => `/admin/projects/${ id }`,
     HOME: "/",
+};
+
+// Files of public/.
+export const ASSETS = {
+    APPLE_ICON: "/apple-icon.png",
+    AVATAR: "/assets/images/home/avatar.svg",
+    FAVICON: "/favicon.ico",
+    ICON_192: "/web-app-manifest-192x192.png",
+    ICON_256: "/icon1.png",
+    ICON_512: "/web-app-manifest-512x512.png",
+    ICON_SVG: "/icon0.svg",
+    MANIFEST: "/manifest.json",
 };
 
 export const API_ROUTES = {

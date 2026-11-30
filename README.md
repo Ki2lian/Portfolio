@@ -20,7 +20,7 @@ Bienvenue sur mon portfolio ! Ce projet présente mes compétences, mes projets 
 
 ## Administration des projets
 
-Les projets sont dans une base SQLite (`DATABASE_URL`), plus dans le code : ajouter, modifier, masquer, réordonner ou supprimer un projet se fait sur `/fr/admin`, sans rebuild.
+Les projets sont dans une base SQLite (`DATABASE_URL`), plus dans le code : ajouter, modifier, masquer, réordonner ou supprimer un projet se fait sur `/admin`, sans rebuild.
 
 - Connexion avec GitHub (better-auth). Seul le compte dont l'identifiant numérique est `ADMIN_GITHUB_ID` peut se connecter ; tout autre compte est refusé avant que quoi que ce soit soit enregistré.
 - Il faut créer une OAuth App GitHub avec comme *callback URL* `<BETTER_AUTH_URL>/api/auth/callback/github`.

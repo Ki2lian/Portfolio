@@ -24,7 +24,9 @@
                 "see_all": "See all",
                 "see_less": "See less",
                 "livePreview": "Live preview",
-                "viewCode": "View code"
+                "viewCode": "View code",
+                "autoscroll_pause": "Pause autoscroll",
+                "autoscroll_play": "Play autoscroll"
             }
         },
         "skills": {
