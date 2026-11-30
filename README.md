@@ -16,7 +16,7 @@ Bienvenue sur mon portfolio ! Ce projet présente mes compétences, mes projets 
 1. Clonez ce dépôt, puis installez les dépendances avec `pnpm install` (cela génère aussi le client Prisma).
 2. Copiez `.env.example` vers `.env.local` et remplissez-le (voir ci-dessous).
 3. Créez la base SQLite et chargez les projets avec `pnpm db:migrate`.
-4. Lancez le serveur avec `pnpm dev`.
+4. Lancez le serveur avec `pnpm dev` : il sert `https://localhost:3000` (certificat local généré par Next.js, à accepter la première fois), car la connexion GitHub est configurée en HTTPS.
 
 ## Administration des projets
 

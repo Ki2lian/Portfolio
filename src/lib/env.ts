@@ -30,4 +30,11 @@ const isBuild = process.env.NEXT_PHASE === "phase-production-build";
 // `KEY=` in an env file means "not set" (as in .env.example).
 const provided = Object.fromEntries(Object.entries(process.env).filter(([ , value ]) => value !== ""));
 
-export const env = envSchema.parse(isBuild ? { ...BUILD_PLACEHOLDERS, ...provided } : provided);
+const parsed = envSchema.safeParse(isBuild ? { ...BUILD_PLACEHOLDERS, ...provided } : provided);
+
+if (!parsed.success) {
+    const names = [ ...new Set(parsed.error.issues.map(issue => String(issue.path[0]))) ].join(", ");
+    throw new Error(`Missing or invalid environment variables: ${ names } (see .env.example).`);
+}
+
+export const env = parsed.data;

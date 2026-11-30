@@ -47,3 +47,6 @@ next-env.d.ts
 
 # generated Prisma client
 /src/generated/
+
+# local https certificates (next dev --experimental-https)
+/certificates
