@@ -2,11 +2,14 @@ import { z } from "zod";
 
 const localizedStringSchema = z.record(z.string(), z.string());
 
+// A link is shown as an href: only web addresses (a javascript: or data: link in the database would run on a click).
+const webLinkSchema = z.union([ z.literal(""), z.url({ protocol: /^https?$/u }) ]).optional();
+
 export const projectSchema = z.object({
     description: localizedStringSchema,
     image: z.string().optional(),
-    livePreviewLink: z.string().optional(),
-    sourceCodeLink: z.string().optional(),
+    livePreviewLink: webLinkSchema,
+    sourceCodeLink: webLinkSchema,
     technologies: z.array(z.string()).optional(),
     title: localizedStringSchema,
 });

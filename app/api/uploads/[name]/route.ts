@@ -20,6 +20,7 @@ export const GET = async (_request: Request, { params }: IUploadRouteProps) => {
         return new Response(new Uint8Array(file), {
             headers: {
                 "Cache-Control": "public, max-age=31536000, immutable",
+                "Content-Security-Policy": "default-src 'none'; sandbox",
                 "Content-Type": getContentType(name),
                 "X-Content-Type-Options": "nosniff",
             },
