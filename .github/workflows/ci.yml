@@ -66,4 +66,4 @@ jobs:
                       sleep 1
                   done
                   [ "$(docker inspect -f '{{.State.Health.Status}}' smoke)" = healthy ] || { docker logs smoke; exit 1; }
-                  curl -fsS -o /dev/null http://127.0.0.1:3000/fr
+                  curl -fsS -o /dev/null http://127.0.0.1:3000/

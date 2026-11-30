@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -15,31 +15,22 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
-import { usePathname, useRouter } from "@/i18n/routing";
-import { getLocaleOptions, ILocaleOption } from "@/lib/utils";
+import { useHasMounted } from "@/hooks/useHasMounted";
+import { setLocaleAction } from "@/i18n/actions";
+import { getLocaleOptions } from "@/lib/utils";
 
 export const LanguageDropdown = () => {
     const t = useTranslations("locale");
     const localeOptions = getLocaleOptions();
 
-    const [ mounted, setMounted ] = useState(false);
-    const [ currentLocale, setCurrentLocale ] = useState<ILocaleOption>();
-
+    const mounted = useHasMounted();
     const locale = useLocale();
-    const pathname = usePathname();
     const router = useRouter();
+    const currentLocale = localeOptions.find(option => option.value === locale);
 
-    useEffect(() => setMounted(true), []);
-
-    useEffect(() => {
-        const foundLocale = localeOptions.find((option) => option.value === locale);
-        if (foundLocale && foundLocale.value !== currentLocale?.value) {
-            setCurrentLocale(foundLocale);
-        }
-    }, [ locale, localeOptions, currentLocale ]);
-
-    const handleLanguageChange = (newLanguage: string) => {
-        router.replace(pathname, { locale: newLanguage, scroll: false });
+    // The address has no language: the choice is the cookie the middleware reads, then the page is rendered again.
+    const handleLanguageChange = async (newLanguage: string) => {
+        if (await setLocaleAction(newLanguage)) router.refresh();
     };
 
     if (!mounted) {
