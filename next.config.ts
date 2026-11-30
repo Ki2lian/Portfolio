@@ -21,8 +21,12 @@ const nextConfig: NextConfig = {
     // Self-contained server (only the files it needs) so the Docker image stays small.
     output: "standalone",
     poweredByHeader: false,
-    // The addresses had a language prefix (/fr/..., /en/...): old links and search results keep working.
-    redirects: async () => [ { destination: "/:path*", permanent: true, source: "/:locale(fr|en)/:path*" } ],
+    // The addresses had a language prefix (/fr/..., /en/...): old links and search results keep working. Two rules: with
+    // `:path*` alone, /fr gave an empty destination, and a redirect to nothing is a redirect to itself (an endless loop).
+    redirects: async () => [
+        { destination: "/", permanent: true, source: "/:locale(fr|en)" },
+        { destination: "/:path+", permanent: true, source: "/:locale(fr|en)/:path+" },
+    ],
     // Loaded from node_modules at runtime instead of bundled: the SQLite driver is a native module that finds its binary
     // next to its own files.
     serverExternalPackages: [ "better-sqlite3", "@prisma/adapter-better-sqlite3" ],
