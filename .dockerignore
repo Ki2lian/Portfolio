@@ -9,3 +9,5 @@ node_modules
 Dockerfile
 .dockerignore
 npm-debug.log*
+data
+src/generated

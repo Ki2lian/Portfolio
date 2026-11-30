@@ -5,9 +5,12 @@ import { ContactSection } from "@/app/(home)/Contact";
 import { HeroSection } from "@/app/(home)/Hero";
 import { ProjectsSection } from "@/app/(home)/Projects";
 import { SkillsSection } from "@/app/(home)/Skills";
-import projectsData from "@/data/projects.json";
 import { isLocalImageValid } from "@/lib/image";
+import { getVisibleProjects, toProjectData } from "@/lib/projects";
 import { projectSchema, TProject, TProjectWithImageValid } from "@/schemas";
+
+// The projects come from the database: the page is built for each request, so a change made in the admin shows at once.
+export const dynamic = "force-dynamic";
 
 export const generateMetadata = async (): Promise<Metadata> => {
     const t = await getTranslations("home.metadata");
@@ -27,7 +30,7 @@ export const generateMetadata = async (): Promise<Metadata> => {
 };
 
 const HomePage = async () => {
-    const projects = validateProjects(projectsData);
+    const projects = validateProjects((await getVisibleProjects()).map(toProjectData));
 
     return (
         <div className="space-y-14 lg:space-y-20 py-7 lg:py-10">
