@@ -2,10 +2,12 @@ import { DiscordJS } from "@/components/icons/DiscordJS";
 import { IIconProps } from "@/components/icons/interface";
 import { NextJS } from "@/components/icons/NextJS";
 import { NodeJS } from "@/components/icons/NodeJS";
+import { Phaser } from "@/components/icons/Phaser";
 import { Prisma } from "@/components/icons/Prisma";
 import { React } from "@/components/icons/React";
 import { Symfony } from "@/components/icons/Symfony";
 import { Tailwind } from "@/components/icons/Tailwind";
+import { ThreeJS } from "@/components/icons/ThreeJS";
 import { Typescript } from "@/components/icons/Typescript";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
@@ -24,10 +26,12 @@ const iconMap: IIconMap = {
     discordjs: { IconComponent: DiscordJS, label: "Discord.js" },
     nextjs: { IconComponent: NextJS, label: "Next.js" },
     nodejs: { IconComponent: NodeJS, label: "Node.js" },
+    phaser: { IconComponent: Phaser, label: "Phaser" },
     prisma: { IconComponent: Prisma, label: "Prisma" },
     react: { IconComponent: React, label: "React" },
     symfony: { IconComponent: Symfony, label: "Symfony" },
     tailwind: { IconComponent: Tailwind, label: "Tailwind CSS" },
+    threejs: { IconComponent: ThreeJS, label: "Three.js" },
     typescript: { IconComponent: Typescript, label: "TypeScript" },
 };
 
