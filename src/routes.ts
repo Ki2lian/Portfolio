@@ -15,6 +15,8 @@ export const ASSETS = {
     ICON_512: "/web-app-manifest-512x512.png",
     ICON_SVG: "/icon0.svg",
     MANIFEST: "/manifest.json",
+    // Official Phaser logo (planet), shrunk: it only exists as a picture, not as an SVG.
+    PHASER_LOGO: "/assets/images/technologies/phaser.png",
 };
 
 export const API_ROUTES = {
