@@ -1,9 +1,0 @@
-# *
-User-agent: *
-Allow: /
-
-# Host
-Host: https://ki2lian.fr
-
-# Sitemaps
-Sitemap: https://ki2lian.fr/sitemap.xml

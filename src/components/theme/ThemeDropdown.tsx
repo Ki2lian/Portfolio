@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { LuMoon, LuSun, LuSunMoon } from "react-icons/lu";
 
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useHasMounted } from "@/hooks/useHasMounted";
 import { getAppearanceOptions, IOption } from "@/lib/utils";
 
 export const ThemeDropdown = () => {
@@ -23,9 +24,7 @@ export const ThemeDropdown = () => {
     const appearanceOptions: IOption[] = useMemo(() => getAppearanceOptions(t), [ t ]);
 
     const { setTheme, theme } = useTheme();
-    const [ mounted, setMounted ] = useState(false);
-
-    useEffect(() => setMounted(true), []);
+    const mounted = useHasMounted();
 
     if (!mounted) {
         return <Skeleton className="rounded-full size-9" />;

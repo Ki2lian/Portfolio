@@ -40,3 +40,13 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local env files and data
+.env*.local
+/data/
+
+# generated Prisma client
+/src/generated/
+
+# local https certificates (next dev --experimental-https)
+/certificates

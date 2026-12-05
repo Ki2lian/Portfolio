@@ -1,10 +1,17 @@
 # Install scripts of dependencies are blocked by default. Each decision is explicit.
-# All four only provide optional native fast paths or watchers; the build works without them.
 allowBuilds:
+    # Optional native fast paths or watchers; the build works without them.
     "@parcel/watcher": false
     "@swc/core": false
     "@tailwindcss/oxide": false
     unrs-resolver: false
+    # The SQLite driver is a native module: its binary must be installed (Prisma's adapter and the migrations use it).
+    better-sqlite3: true
+    # Prisma's CLI (generate, migrate) and its engines.
+    "@prisma/engines": true
+    prisma: true
 # Next.js bundles postcss 8.4.31, which has known file-read and XSS issues (fixed upstream in 8.5.x).
 overrides:
     postcss: ">=8.5.23"
+    # Prisma 7.10 pins effect 3.20.0 in its config tooling (ReDoS, GHSA-7589-6fvf-x4pw, fixed in 3.22.1).
+    "effect@<3.22.1": ">=3.22.1 <4"
