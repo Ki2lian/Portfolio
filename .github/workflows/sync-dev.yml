@@ -1,0 +1,36 @@
+# After a release, brings dev back to main: a fast-forward when dev has nothing new, otherwise main is merged into
+# dev. Nothing is ever overwritten: a conflict makes this run fail, and the merge is then done by hand.
+name: Sync dev with main
+
+on:
+    push:
+        branches: [ main ]
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: sync-dev
+    cancel-in-progress: false
+
+jobs:
+    sync:
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        env:
+            GH_TOKEN: ${{ secrets.DEPENDABOT_MERGE_TOKEN }}
+            REPO: ${{ github.repository }}
+        steps:
+            - run: |
+                  set -euo pipefail
+                  if [ -z "$GH_TOKEN" ]; then
+                      echo "::error::DEPENDABOT_MERGE_TOKEN secret is missing or empty"
+                      exit 1
+                  fi
+                  sha=$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)
+                  # force=false: GitHub refuses anything but a fast-forward.
+                  if gh api -X PATCH "repos/$REPO/git/refs/heads/dev" -f sha="$sha" -F force=false; then
+                      exit 0
+                  fi
+                  gh api -X POST "repos/$REPO/merges" -f base=dev -f head=main -f commit_message="chore: merge main into dev"
