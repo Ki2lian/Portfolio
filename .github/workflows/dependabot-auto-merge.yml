@@ -14,7 +14,8 @@ name: Dependabot
 
 on:
     pull_request:
-        branches: [ dev ]
+        # main too: security updates ignore dependabot.yml's target-branch and open against the default branch.
+        branches: [ dev, main ]
 
 permissions:
     contents: read
@@ -38,10 +39,20 @@ jobs:
               uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
               with:
                   github-token: ${{ secrets.GITHUB_TOKEN }}
+            # A security update opened against main goes to dev instead, so that only dev -> main deploys.
+            - name: Retarget to dev
+              if: steps.metadata.outputs.update-type != 'version-update:semver-major' && github.event.pull_request.base.ref == 'main'
+              env:
+                  GH_TOKEN: ${{ secrets.DEPENDABOT_MERGE_TOKEN || secrets.GITHUB_TOKEN }}
+                  NUMBER: ${{ github.event.pull_request.number }}
+                  REPO: ${{ github.repository }}
+              run: gh api -X PATCH "repos/$REPO/pulls/$NUMBER" -f base=dev
             - name: Merge (not a major version)
               if: steps.metadata.outputs.update-type != 'version-update:semver-major'
               env:
-                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  # A personal token (Dependabot secret): after a merge made with GITHUB_TOKEN, the release pull request's
+                  # checks wait for a manual approval.
+                  GH_TOKEN: ${{ secrets.DEPENDABOT_MERGE_TOKEN || secrets.GITHUB_TOKEN }}
                   PR: ${{ github.event.pull_request.html_url }}
                   # A commit pushed between the check and the merge (a rebase, for instance) must not slip through unchecked.
                   HEAD_SHA: ${{ github.event.pull_request.head.sha }}
