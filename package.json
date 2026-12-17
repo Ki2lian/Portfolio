@@ -11,6 +11,7 @@
         "start": "next start",
         "lint": "eslint .",
         "lint:fix": "eslint . --fix",
+        "test": "node --test",
         "postinstall": "prisma generate",
         "db:migrate": "prisma migrate dev",
         "db:studio": "prisma studio"
