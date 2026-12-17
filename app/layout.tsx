@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     openGraph: {
         description:
             "Développeur web full-stack avec une passion pour la concrétisation des idées. Contribue activement à la réalisation de sites web en apportant un mélange de compétences et de connaissances. Curieux de nature, travailleur acharné et épistémophile dans le domaine du développement web.",
-        images: "/assets/images/logo.png",
+        images: ASSETS.ICON_512,
         locale: "fr_FR",
         siteName: "Portfolio de Ki2lian",
         title: "Portfolio de Ki2lian",
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
         creator: "@ki2lianm",
         description:
             "Développeur web full-stack avec une passion pour la concrétisation des idées. Contribue activement à la réalisation de sites web en apportant un mélange de compétences et de connaissances. Curieux de nature, travailleur acharné et épistémophile dans le domaine du développement web.",
-        images: "/assets/images/logo.png",
+        images: ASSETS.ICON_512,
         title: "Portfolio de Ki2lian",
     },
 };
