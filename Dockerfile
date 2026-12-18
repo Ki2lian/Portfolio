@@ -2,10 +2,11 @@
 
 # The Node.js version, the same image as the other apps on the VPS (shared layers, one place to update).
 # Pinned by digest: a moved tag cannot change what is built. The CI runs the same major ("engines" in package.json).
-ARG NODE_IMAGE=node:26.15.1-bookworm-slim@sha256:7aca44a7e957ff8170d0ea1fcfdc4c5828cd31927abd829007d4e5b668ad207e
+# A literal FROM line, not an ARG: Dependabot only reads literal FROM lines, and bumps the tag and the digest together.
+FROM node:26.15.1-bookworm-slim@sha256:7aca44a7e957ff8170d0ea1fcfdc4c5828cd31927abd829007d4e5b668ad207e AS node-base
 
 # --- Base of the build stages ---------------------------------------------------------------------------------
-FROM ${NODE_IMAGE} AS base
+FROM node-base AS base
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 # Corepack installs the pnpm named in "packageManager" (so its version is never written twice). It no longer comes
 # with Node (since Node 25): from npm, at a fixed version so that every build gets the same one.
@@ -35,7 +36,7 @@ COPY --chown=node:node . .
 RUN pnpm build
 
 # --- Runtime: the standalone server only, no pnpm, no sources, not root ---------------------------------------
-FROM ${NODE_IMAGE} AS runner
+FROM node-base AS runner
 WORKDIR /app
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
