@@ -18,3 +18,8 @@ overrides:
     # Known flaws in transitive dependencies: force the fixed versions.
     "cross-spawn@>=7.0.0 <7.1.1": ">=7.1.1 <8"
     "minimatch@>=11.0.0 <11.0.10": ">=11.0.10 <12"
+    # node-semver ReDoS in range parsing (reached through build tools).
+    "semver@>=6.0.0 <6.3.2": ">=6.3.2 <7"
+    "semver@>=7.0.0 <7.8.6": ">=7.8.6 <8"
+    # mysql2 SQL injection, GHSA-f763-mv98-7rv9 (reached through Prisma, unused: the database is SQLite).
+    mysql2: 3.27.0
