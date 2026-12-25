@@ -3,7 +3,7 @@
 # The Node.js version, the same image as the other apps on the VPS (shared layers, one place to update).
 # Pinned by digest: a moved tag cannot change what is built. The CI runs the same major ("engines" in package.json).
 # A literal FROM line, not an ARG: Dependabot only reads literal FROM lines, and bumps the tag and the digest together.
-FROM node:26.15.1-bookworm-slim@sha256:7aca44a7e957ff8170d0ea1fcfdc4c5828cd31927abd829007d4e5b668ad207e AS node-base
+FROM node:26.15.1-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214 AS node-base
 
 # --- Base of the build stages ---------------------------------------------------------------------------------
 FROM node-base AS base
