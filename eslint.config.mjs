@@ -4,7 +4,6 @@ import stylistic from "@stylistic/eslint-plugin";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import github from "eslint-plugin-github";
-import html from "eslint-plugin-html";
 import perfectionist from "eslint-plugin-perfectionist";
 import preferArrowFunctions from "eslint-plugin-prefer-arrow-functions";
 import prettier from "eslint-plugin-prettier";
@@ -48,7 +47,6 @@ const eslintConfig = defineConfig([
         plugins: {
             "@stylistic": stylistic,
             github,
-            html,
             prettier,
             "unused-imports": unusedImports,
         },
