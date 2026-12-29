@@ -59,7 +59,6 @@
         "eslint": "^10.17.0",
         "eslint-config-next": "16.5.3",
         "eslint-plugin-github": "^6.1.2",
-        "eslint-plugin-html": "^8.2.1",
         "eslint-plugin-perfectionist": "^5.14.0",
         "eslint-plugin-prefer-arrow-functions": "^3.10.2",
         "eslint-plugin-prettier": "^5.5.7",
