@@ -1,5 +1,6 @@
 # After a release, brings dev back to main: a fast-forward when dev has nothing new, otherwise main is merged into
-# dev. Nothing is ever overwritten: a conflict makes this run fail, and the merge is then done by hand.
+# dev. A conflict in pnpm-lock.yaml alone is resolved by regenerating the lockfile. Nothing is ever overwritten: any
+# other conflict makes this run fail, and the merge is then done by hand.
 name: Sync dev with main
 
 on:
@@ -17,12 +18,17 @@ concurrency:
 jobs:
     sync:
         runs-on: ubuntu-latest
-        timeout-minutes: 5
+        timeout-minutes: 10
         env:
-            GH_TOKEN: ${{ secrets.DEPENDABOT_MERGE_TOKEN }}
             REPO: ${{ github.repository }}
         steps:
-            - run: |
+            # The token can write to main: it is given only to the two steps that update dev, never to the one that
+            # runs a package manager.
+            - name: Fast-forward or merge
+              id: merge
+              env:
+                  GH_TOKEN: ${{ secrets.DEPENDABOT_MERGE_TOKEN }}
+              run: |
                   set -euo pipefail
                   if [ -z "$GH_TOKEN" ]; then
                       echo "::error::DEPENDABOT_MERGE_TOKEN secret is missing or empty"
@@ -33,4 +39,55 @@ jobs:
                   if gh api -X PATCH "repos/$REPO/git/refs/heads/dev" -f sha="$sha" -F force=false; then
                       exit 0
                   fi
-                  gh api -X POST "repos/$REPO/merges" -f base=dev -f head=main -f commit_message="chore: merge main into dev"
+                  if out=$(gh api -X POST "repos/$REPO/merges" -f base=dev -f head=main -f commit_message="chore: merge main into dev" 2>&1); then
+                      exit 0
+                  fi
+                  echo "$out"
+                  # Only a merge conflict goes further.
+                  grep -q "HTTP 409" <<< "$out"
+                  echo "conflict=true" >> "$GITHUB_OUTPUT"
+
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              if: steps.merge.outputs.conflict == 'true'
+              with:
+                  ref: dev
+                  fetch-depth: 0
+                  persist-credentials: false
+
+            - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+              if: steps.merge.outputs.conflict == 'true'
+
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              if: steps.merge.outputs.conflict == 'true'
+              with:
+                  node-version-file: package.json
+
+            # dev's lockfile, completed with what main changed in the manifests and overrides. The audit guards the one
+            # thing this could lose: a fix main made in its lockfile alone.
+            - name: Regenerate the lockfile
+              if: steps.merge.outputs.conflict == 'true'
+              run: |
+                  set -euo pipefail
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  git merge --no-commit --no-ff origin/main || true
+                  conflicts=$(git diff --name-only --diff-filter=U)
+                  if [ "$conflicts" != "pnpm-lock.yaml" ]; then
+                      echo "::error::Not only the lockfile conflicts, merge by hand: $(echo $conflicts)"
+                      exit 1
+                  fi
+                  git checkout HEAD -- pnpm-lock.yaml
+                  pnpm install --lockfile-only --no-frozen-lockfile --ignore-scripts --ignore-pnpmfile
+                  pnpm audit --audit-level=high
+                  git add pnpm-lock.yaml
+                  git commit -m "chore: merge main into dev"
+
+            - name: Push to dev
+              if: steps.merge.outputs.conflict == 'true'
+              env:
+                  GH_TOKEN: ${{ secrets.DEPENDABOT_MERGE_TOKEN }}
+              run: |
+                  set -euo pipefail
+                  gh auth setup-git
+                  # Not forced: refused if dev moved meanwhile.
+                  git push origin HEAD:dev
