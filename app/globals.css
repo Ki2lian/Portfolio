@@ -24,6 +24,14 @@
     --input: oklch(0.83 0.04 256.83);
     --ring: oklch(0.68 0.13 110.39);
     --radius: 1rem;
+    --sidebar: oklch(0.89 0.03 258.47);
+    --sidebar-foreground: var(--foreground);
+    --sidebar-primary: var(--primary);
+    --sidebar-primary-foreground: var(--primary-foreground);
+    --sidebar-accent: color-mix(in oklab, var(--primary) 15%, transparent);
+    --sidebar-accent-foreground: var(--foreground);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--ring);
 }
 
 .dark {
@@ -46,6 +54,14 @@
     --border: oklch(0.65 0.09 258.31);
     --input: oklch(0.83 0.04 256.83);
     --ring: oklch(0.84 0.14 109.88);
+    --sidebar: oklch(0.22 0.035 258.31);
+    --sidebar-foreground: var(--foreground);
+    --sidebar-primary: var(--primary);
+    --sidebar-primary-foreground: var(--primary-foreground);
+    --sidebar-accent: color-mix(in oklab, var(--primary) 15%, transparent);
+    --sidebar-accent-foreground: var(--foreground);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--ring);
 }
 
 @keyframes swipe-from-right {

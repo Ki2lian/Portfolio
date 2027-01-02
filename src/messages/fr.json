@@ -65,5 +65,25 @@
         "sr_only": "Changer la langue",
         "applicationLanguage": "Langue de l'application",
         "setting_applies_to_this_browser_only": "La configuration s'applique uniquement à ce navigateur"
+    },
+    "assistant": {
+        "close": "Fermer",
+        "description": "Posez une question sur Killian et ses projets.",
+        "error": "L'assistant n'est pas disponible pour le moment. Réessayez plus tard.",
+        "label": "Votre question",
+        "notice": "Réponses rédigées par une IA à partir du portfolio : vérifiez les sources. Chaque question est traitée séparément, et ce site n'en garde aucune.",
+        "open": "Poser une question",
+        "placeholder": "Votre question...",
+        "send": "Envoyer",
+        "sources": "Sources :",
+        "suggestions": {
+            "experience": "Quelle est son expérience ?",
+            "games": "A-t-il déjà fait des jeux ?",
+            "stack": "Quelles technologies utilise-t-il ?"
+        },
+        "thinking": "Je cherche...",
+        "title": "Assistant du portfolio",
+        "limit_day": "L'assistant a répondu à toutes ses questions du jour. Revenez demain.",
+        "limit_visitor": "Vous avez posé beaucoup de questions. Réessayez un peu plus tard."
     }
 }

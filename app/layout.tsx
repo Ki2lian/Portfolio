@@ -6,7 +6,7 @@ import { getLocale, getMessages } from "next-intl/server";
 import { headers } from "next/headers";
 
 import Providers from "@/app/Providers";
-import { Header } from "@/components/layout/Header";
+import { SiteFrame } from "@/components/layout/SiteFrame";
 import { TailwindIndicator } from "@/components/utils/TailwindIndicator";
 import { ASSETS, EXTERNAL_LINKS } from "@/routes";
 
@@ -71,10 +71,7 @@ const RootLayout = async ({ children }: { children: React.ReactNode }) => {
             <body className="overflow-x-hidden">
                 <NextIntlClientProvider messages={ messages }>
                     <Providers nonce={ nonce }>
-                        <Header />
-                        <div className="relative m-auto px-4 pt-20 max-w-4xl min-h-full">
-                            {children}
-                        </div>
+                        <SiteFrame>{children}</SiteFrame>
                         <TailwindIndicator />
                     </Providers>
                 </NextIntlClientProvider>
