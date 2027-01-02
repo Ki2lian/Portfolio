@@ -1,15 +1,17 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
-import { redirect } from "next/navigation";
+import { after } from "next/server";
 
 import { TECHNOLOGIES } from "@/app/(home)/(projects)/TechnologyIcon";
+import { describe, embed } from "@/lib/assistant/cloudflare";
+import { syncIndex } from "@/lib/assistant/store";
 import { requireAdmin } from "@/lib/auth/session";
 import { prisma } from "@/lib/db";
 import { PROJECTS_TAG } from "@/lib/projects";
 import { deleteUpload, saveUpload } from "@/lib/uploads";
 import { ROUTES } from "@/routes";
-import { projectFormSchema } from "@/schemas/admin";
+import { noteFormSchema, projectFormSchema } from "@/schemas/admin";
 
 export interface IProjectFormState {
     error?: string;
@@ -31,10 +33,16 @@ const readValues = (formData: FormData): NonNullable<IProjectFormState["values"]
     return values;
 };
 
+const syncAssistant = () => syncIndex(prisma, { describe, embed });
+
+// The assistant's index is updated once the page has been sent: saving does not wait for the models.
+const syncAssistantLater = () => after(() => syncAssistant().catch(error => /* eslint-disable-line no-console */ console.error("Assistant index not updated:", error)));
+
 // The home page's cached list is expired at once (the next visit already sees the change), and the pages the router kept are refreshed.
 const refresh = () => {
     updateTag(PROJECTS_TAG);
     revalidatePath(ROUTES.HOME, "layout");
+    syncAssistantLater();
 };
 
 export const saveProject = async (_previous: IProjectFormState, formData: FormData): Promise<IProjectFormState> => {
@@ -45,6 +53,7 @@ export const saveProject = async (_previous: IProjectFormState, formData: FormDa
 
     const parsed = projectFormSchema.safeParse({
         description: { en: text(formData, "description_en"), fr: text(formData, "description_fr") },
+        details: text(formData, "details"),
         livePreviewLink: text(formData, "livePreviewLink"),
         sourceCodeLink: text(formData, "sourceCodeLink"),
         technologies: formData.getAll("technologies").map(technology => String(technology).toLowerCase()),
@@ -52,10 +61,11 @@ export const saveProject = async (_previous: IProjectFormState, formData: FormDa
     });
     if (!parsed.success) return { error: parsed.error.issues.map(issue => issue.message).join(" "), values };
 
-    const { description, livePreviewLink, sourceCodeLink, technologies, title } = parsed.data;
+    const { description, details, livePreviewLink, sourceCodeLink, technologies, title } = parsed.data;
     const allowed = new Set(TECHNOLOGIES.map(technology => technology.key));
     const data = {
         description,
+        details,
         livePreviewLink: livePreviewLink || null,
         sourceCodeLink: sourceCodeLink || null,
         technologies: technologies.filter(technology => allowed.has(technology)),
@@ -90,7 +100,7 @@ export const saveProject = async (_previous: IProjectFormState, formData: FormDa
     }
 
     refresh();
-    redirect(ROUTES.ADMIN);
+    return {};
 };
 
 export const deleteProject = async (id: string) => {
@@ -114,18 +124,63 @@ export const toggleProjectVisibility = async (id: string) => {
     refresh();
 };
 
-// Swaps a project's place with its neighbour's.
-export const moveProject = async (id: string, direction: "down" | "up") => {
+// The whole list in its new order, as dropped in the admin.
+export const reorderProjects = async (ids: string[]) => {
     await requireAdmin();
 
-    const projects = await prisma.project.findMany({ orderBy: { position: "asc" }, select: { id: true }});
-    const index = projects.findIndex(project => project.id === id);
-    const target = direction === "up" ? index - 1 : index + 1;
-    if (index === -1 || target < 0 || target >= projects.length) return;
+    const projects = await prisma.project.findMany({ select: { id: true }});
+    const known = new Set(projects.map(project => project.id));
+    // A list that is not exactly the projects (one was added or deleted meanwhile) is left alone.
+    if (ids.length !== known.size || new Set(ids).size !== ids.length || !ids.every(id => known.has(id))) {
+        revalidatePath(ROUTES.ADMIN);
+        return;
+    }
 
-    // Positions are rewritten from 0, which also closes any gap left by a deletion.
-    const ordered = projects.map(project => project.id);
-    [ ordered[index], ordered[target] ] = [ ordered[target], ordered[index] ];
-    await prisma.$transaction(ordered.map((projectId, position) => prisma.project.update({ data: { position }, where: { id: projectId }})));
+    await prisma.$transaction(ids.map((id, position) => prisma.project.update({ data: { position }, where: { id }})));
     refresh();
+};
+
+export interface INoteFormState {
+    error?: string;
+    values?: { content: string; title: string };
+}
+
+export const saveNote = async (_previous: INoteFormState, formData: FormData): Promise<INoteFormState> => {
+    await requireAdmin();
+
+    const id = text(formData, "id");
+    const values = { content: text(formData, "content"), title: text(formData, "title") };
+    // A browser sends the lines of a text area with \r\n: the passages are cut on \n.
+    const parsed = noteFormSchema.safeParse({ ...values, content: values.content.replaceAll("\r\n", "\n") });
+    if (!parsed.success) return { error: parsed.error.issues.map(issue => issue.message).join(" "), values };
+
+    if (id) await prisma.note.updateMany({ data: parsed.data, where: { id }});
+    else await prisma.note.create({ data: parsed.data });
+
+    revalidatePath(ROUTES.ADMIN_NOTES);
+    syncAssistantLater();
+    return {};
+};
+
+export const deleteNote = async (id: string) => {
+    await requireAdmin();
+
+    await prisma.note.deleteMany({ where: { id }});
+    revalidatePath(ROUTES.ADMIN_NOTES);
+    syncAssistantLater();
+};
+
+// By hand, to read the READMEs again: this one waits, so that a failure shows on the page.
+export const reindexAssistant = async () => {
+    await requireAdmin();
+
+    try {
+        const { added, removed, unchanged } = await syncAssistant();
+        revalidatePath(ROUTES.ADMIN_NOTES);
+        return { message: `${ added } passages ajoutés, ${ removed } retirés, ${ unchanged } inchangés.`, ok: true };
+    } catch (error) {
+        // eslint-disable-next-line no-console
+        console.error("Assistant index not updated:", error);
+        return { message: `Échec : ${ error instanceof Error ? error.message : "erreur inconnue" }`, ok: false };
+    }
 };

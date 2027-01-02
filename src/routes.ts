@@ -1,7 +1,6 @@
 export const ROUTES = {
     ADMIN: "/admin",
-    ADMIN_NEW_PROJECT: "/admin/projects/new",
-    ADMIN_PROJECT: (id: string) => `/admin/projects/${ id }`,
+    ADMIN_NOTES: "/admin/notes",
     HOME: "/",
 };
 
@@ -20,6 +19,7 @@ export const ASSETS = {
 };
 
 export const API_ROUTES = {
+    ASSISTANT: "/api/assistant",
     AUTH: {
         BASE: "/api/auth",
         // The only better-auth endpoints reachable from the web (relative to BASE): signing in with GitHub, its callback,
