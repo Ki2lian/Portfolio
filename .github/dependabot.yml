@@ -34,10 +34,12 @@ updates:
     - package-ecosystem: docker
       directory: /
       target-branch: dev
-      schedule: { interval: weekly }
-      # Wait a few days after a release before proposing it, so a broken or yanked image is caught first.
+      schedule: { interval: daily }
+      # Wait a few days after a release before proposing it, so a broken or yanked image is caught first, except for
+      # patch releases (Node security fixes ship as patches), which are proposed right away.
       cooldown:
           default-days: 3
+          semver-patch-days: 0
       ignore:
           - dependency-name: "*"
             update-types: [ version-update:semver-major ]

@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 
-import Link from "next/link";
+import { cookies } from "next/headers";
 
+import { AdminShell } from "@/app/admin/_components/AdminShell";
 import { SignInCard } from "@/app/admin/_components/SignInCard";
-import { SignOutButton } from "@/app/admin/_components/SignOutButton";
 import { getSession } from "@/lib/auth/session";
-import { ROUTES } from "@/routes";
 
 export const metadata: Metadata = {
     robots: { follow: false, index: false },
@@ -17,18 +16,10 @@ const AdminLayout = async ({ children }: { children: React.ReactNode }) => {
 
     if (!session) return <SignInCard />;
 
-    return (
-        <div className="space-y-8 mx-auto py-7 max-w-3xl">
-            <div className="flex flex-wrap justify-between items-center gap-4">
-                <Link className="font-semibold text-2xl" href={ ROUTES.ADMIN }>Administration</Link>
-                <div className="flex items-center gap-3 text-sm">
-                    <span className="text-muted-foreground">{session.user.name}</span>
-                    <SignOutButton />
-                </div>
-            </div>
-            {children}
-        </div>
-    );
+    // Written by the sidebar when it is folded or unfolded.
+    const defaultOpen = (await cookies()).get("sidebar_state")?.value !== "false";
+
+    return <AdminShell defaultOpen={ defaultOpen } userName={ session.user.name }>{children}</AdminShell>;
 };
 
 export default AdminLayout;

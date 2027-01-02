@@ -5,6 +5,8 @@ import { ContactSection } from "@/app/(home)/Contact";
 import { HeroSection } from "@/app/(home)/Hero";
 import { ProjectsSection } from "@/app/(home)/Projects";
 import { SkillsSection } from "@/app/(home)/Skills";
+import { AssistantChat } from "@/components/assistant/AssistantChat";
+import { isConfigured } from "@/lib/assistant/cloudflare";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { getHomeProjects } from "@/lib/projects";
 import { EXTERNAL_LINKS } from "@/routes";
@@ -71,6 +73,7 @@ const HomePage = async () => {
             <ProjectsSection projects={ projects } />
             <SkillsSection />
             <ContactSection />
+            {isConfigured() && <AssistantChat />}
         </div>
     );
 };

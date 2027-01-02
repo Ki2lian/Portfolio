@@ -65,5 +65,25 @@
         "sr_only": "Change language",
         "applicationLanguage": "Application language",
         "setting_applies_to_this_browser_only": "Setting applies to this browser only"
+    },
+    "assistant": {
+        "close": "Close",
+        "description": "Ask a question about Killian and his projects.",
+        "error": "The assistant is not available right now. Please try again later.",
+        "label": "Your question",
+        "notice": "Answers are written by an AI from the portfolio: check the sources. Each question is answered on its own, and this site keeps none of them.",
+        "open": "Ask a question",
+        "placeholder": "Your question...",
+        "send": "Send",
+        "sources": "Sources:",
+        "suggestions": {
+            "experience": "What is his experience?",
+            "games": "Has he made any games?",
+            "stack": "Which technologies does he use?"
+        },
+        "thinking": "Searching...",
+        "title": "Portfolio assistant",
+        "limit_day": "The assistant has answered all its questions for today. Come back tomorrow.",
+        "limit_visitor": "You have asked many questions. Please try again in a little while."
     }
 }

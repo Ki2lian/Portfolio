@@ -14,8 +14,6 @@ export const getVisibleProjects = () => prisma.project.findMany({ orderBy: { pos
 
 export const getAllProjects = () => prisma.project.findMany({ orderBy: { position: "asc" }});
 
-export const getProjectById = (id: string) => prisma.project.findUnique({ where: { id }});
-
 // A row as the schema of the public pages reads it (a column that is null is an absent field there).
 export const toProjectData = (project: Project) => ({
     description: project.description,

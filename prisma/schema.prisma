@@ -17,6 +17,8 @@ model Project {
   visible         Boolean  @default(true)
   title           Json
   description     Json
+  // Written for the assistant: not shown on the site, but it may repeat any of it to a visitor.
+  details         String   @default("")
   // The image's address: a file of public/ ("/assets/...") or an upload ("/api/uploads/...").
   image           String?
   livePreviewLink String?
@@ -26,6 +28,33 @@ model Project {
   updatedAt       DateTime @updatedAt
 
   @@index([position])
+}
+
+// A passage of the public content, for the assistant (see lib/assistant). Rebuilt from the projects and READMEs:
+// nothing here is a source of truth.
+model Chunk {
+  id          String   @id @default(cuid())
+  // Where it comes from, for instance "project:<id>" or "readme:owner/repository".
+  source      String
+  title       String
+  url         String?
+  text        String
+  // What the model says the passage shows. It only helps the search.
+  description String
+  // Fingerprint of the passage: unchanged passages are not computed again.
+  hash        String   @unique
+  // The vector, as 32-bit floats.
+  embedding   Bytes
+  createdAt   DateTime @default(now())
+}
+
+// What the assistant knows that the site does not show (deployment, experience...), written in the admin.
+model Note {
+  id        String   @id @default(cuid())
+  title     String
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 // The tables better-auth needs (user, session, account, verification). Only the owner can sign in (see lib/auth).
